@@ -1,0 +1,9 @@
+{
+  "id": "multi-column-reading",
+  "name": "Multi-Column Reading",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "将当前 Markdown 笔记切换为多列分页阅读模式：每页多栏排版，按页竖向滚动。",
+  "author": "cirno99",
+  "isDesktopOnly": false
+}

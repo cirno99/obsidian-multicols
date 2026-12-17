@@ -1,0 +1,21 @@
+{
+  "name": "multi-column-reading",
+  "version": "1.0.0",
+  "description": "将当前 Markdown 笔记切换为多列分页阅读模式：每页多栏排版，按页竖向滚动。",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "typecheck": "tsc -noEmit -skipLibCheck",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.16.0",
+    "tslib": "^2.8.1",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

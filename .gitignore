@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+.venv/
+
+# 构建产物
+main.js
+dist/
+*.tsbuildinfo
+
+# 本地配置与数据
+data.json
+.obsidian/
+
+# 测试与日志
+coverage/
+*.log
+
+# 编辑器与系统文件
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,283 @@
+/* ===== 多列阅读：视图容器接管 ===== */
+.view-content.mcr-view-active {
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.markdown-preview-view.mcr-native-hidden {
+  display: none !important;
+}
+
+/* ===== 阅读根容器（唯一的竖向滚动容器） ===== */
+.mcr-reader {
+  --mcr-columns: 2;
+  --mcr-column-gap: 32px;
+  --mcr-reader-pad-x: 0px;
+  --mcr-reader-pad-y: 0px;
+  --mcr-page-gap: 16px;
+  --mcr-page-pad-x: 24px;
+  --mcr-page-pad-y: 24px;
+  --mcr-page-height: 600px;
+  --mcr-content-height: 500px;
+  --mcr-footer-height: 18px;
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  outline: none;
+}
+
+.mcr-reader.mcr-snap {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: var(--mcr-reader-pad-y);
+}
+
+/* ===== 页列表：所有页面沿竖直方向依次排列 ===== */
+.mcr-pages {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--mcr-page-gap);
+  min-height: 100%;
+  padding: var(--mcr-reader-pad-y) var(--mcr-reader-pad-x);
+  margin: 0;
+}
+
+.mcr-pages:empty {
+  display: none;
+}
+
+/* ===== 单页：固定一屏高；超高页允许自适应高度 ===== */
+.mcr-page {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 100%;
+  height: var(--mcr-page-height);
+  min-height: var(--mcr-page-height);
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  scroll-snap-align: start;
+}
+
+.mcr-page.mcr-page--auto {
+  height: auto;
+}
+
+.mcr-page-inner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: var(--mcr-page-pad-y) var(--mcr-page-pad-x);
+}
+
+.mcr-page--auto .mcr-page-inner {
+  height: auto;
+  min-height: var(--mcr-page-height);
+}
+
+/* ===== 页内多栏内容：横向分栏，列本身不滚动 ===== */
+.mcr-page-content {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  height: var(--mcr-content-height);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  column-count: var(--mcr-columns);
+  column-width: auto;
+  column-gap: var(--mcr-column-gap);
+  column-fill: auto;
+  font-size: var(--font-text-size, 16px);
+  line-height: var(--line-height-normal, 1.5);
+  color: var(--text-normal);
+  orphans: 2;
+  widows: 2;
+  overflow-wrap: break-word;
+}
+
+.mcr-reader.mcr-show-rule .mcr-page-content {
+  column-rule: 1px solid var(--background-modifier-border);
+}
+
+/*
+ * 超高页兜底：普通内容与超长列表都会拆到固定高度的页里，
+ * 只有确实无法拆分的超大块才会进入这里。此时改为单栏纵向排列，
+ * 保证阅读顺序自然（不会出现每栏都高达数千像素、需要回滚阅读的问题）。
+ */
+.mcr-page--auto .mcr-page-content {
+  column-count: 1;
+  height: auto;
+  overflow: visible;
+  column-fill: auto;
+}
+
+/* 默认保持块完整；超大块由分页逻辑加上 mcr-allow-split 后允许跨栏拆分 */
+.mcr-page-content > * {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+
+.mcr-page-content > .mcr-allow-split {
+  break-inside: auto;
+  page-break-inside: auto;
+  -webkit-column-break-inside: auto;
+}
+
+.mcr-page-content > :first-child {
+  margin-top: 0 !important;
+}
+
+.mcr-page-content > :last-child {
+  margin-bottom: 0 !important;
+}
+
+.mcr-page-content > :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .el-h1,
+    .el-h2,
+    .el-h3,
+    .el-h4,
+    .el-h5,
+    .el-h6
+  ) {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.mcr-page-content h1,
+.mcr-page-content h2,
+.mcr-page-content h3,
+.mcr-page-content h4,
+.mcr-page-content h5,
+.mcr-page-content h6 {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+/* 媒体与代码块不超过单页内容区高度，避免被裁切 */
+.mcr-page-content img,
+.mcr-page-content video,
+.mcr-page-content svg,
+.mcr-page-content canvas {
+  max-width: 100%;
+}
+
+.mcr-page-content img {
+  max-height: var(--mcr-content-height);
+  object-fit: contain;
+}
+
+.mcr-page-content pre {
+  max-height: var(--mcr-content-height);
+  overflow: auto;
+}
+
+.mcr-page-content table {
+  max-width: 100%;
+}
+
+.mcr-page-content .table-wrapper,
+.mcr-page-content > .el-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ===== 分页哨兵：放在内容流末尾，用来判断当前页是否已溢出 ===== */
+.mcr-page-end-marker {
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* ===== 页码 ===== */
+.mcr-page-footer {
+  box-sizing: border-box;
+  flex: 0 0 var(--mcr-footer-height);
+  height: var(--mcr-footer-height);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-faint);
+  user-select: none;
+  pointer-events: none;
+}
+
+.mcr-page--auto .mcr-page-footer {
+  margin-top: auto;
+}
+
+.mcr-reader:not(.mcr-show-page-numbers) .mcr-page-footer {
+  display: none;
+}
+
+/* ===== 离屏渲染暂存区 ===== */
+.mcr-staging {
+  position: fixed !important;
+  top: 0 !important;
+  left: -100000px !important;
+  z-index: -1 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  column-count: auto !important;
+}
+
+/* ===== 加载 / 空内容 / 错误状态 ===== */
+.mcr-state {
+  box-sizing: border-box;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-ui-medium, 14px);
+  line-height: 1.6;
+}
+
+.mcr-state[hidden] {
+  display: none;
+}
+
+.mcr-state .mcr-retry {
+  margin-left: 8px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+/* ===== 状态栏 ===== */
+.mcr-status {
+  cursor: pointer;
+}
